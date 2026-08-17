@@ -2,7 +2,7 @@
 
 ## Description
 
-Replace the generic grey event icons in Matomo's **Visitor Log** and **Live (Real-time)** widget with meaningful Material Design icons. Each event category/action pair can be assigned its own icon – from over 2,100 included icons – so you can instantly recognise event types at a glance.
+Replace the generic grey event icons in Matomo's **Visitor Log** and **Live (Real-time)** widget with meaningful Material Design icons. Each event category/action pair can be assigned its own icon – from over 2,100 included icons – so you can instantly recognise event types at a glance. Hold **Cmd** (macOS) or **Alt** while clicking an event icon to copy its tooltip text instead of opening the linked page.
 
 ### How it works
 
@@ -20,6 +20,7 @@ The plugin bundles all Material Design icons in a single compact JSON file (~570
 - Auto-detects existing event types from recent tracking data
 - 2,100+ icons included – searchable picker
 - Immediate update – no page reload needed
+- Cmd-/Alt-click an event icon to copy its tooltip text
 - Lightweight – no external dependencies
 
 ## Requirements
@@ -45,19 +46,109 @@ The plugin bundles all Material Design icons in a single compact JSON file (~570
 
 The icons are replaced immediately in the visitor log and live widget – no page reload needed.
 
-## Development
+## Development with Docker
 
-A Docker development setup is included in the repository root:
+This repository contains the plugin only; it does not include a Docker Compose file. To run the plugin against a local Matomo instance, create a separate development directory with this structure:
+
+```text
+matomo-event-icons-dev/
+├── docker-compose.yml
+└── plugins/
+    └── EventIcons/       # this plugin repository
+```
+
+For example:
 
 ```bash
+mkdir -p matomo-event-icons-dev/plugins
+git clone https://github.com/tim-peters/matomo-event-icons-plugin.git \
+  matomo-event-icons-dev/plugins/EventIcons
+```
+
+Create `matomo-event-icons-dev/docker-compose.yml` with the following contents:
+
+```yaml
+services:
+  matomo:
+    image: matomo:latest
+    ports:
+      - "8080:80"
+    environment:
+      MATOMO_DATABASE_HOST: db
+      MATOMO_DATABASE_DBNAME: matomo
+      MATOMO_DATABASE_USERNAME: matomo
+      MATOMO_DATABASE_PASSWORD: matomo
+    depends_on:
+      - db
+    volumes:
+      - matomo_data:/var/www/html
+      - ./plugins/EventIcons:/var/www/html/plugins/EventIcons
+
+  db:
+    image: mariadb:10.11
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: matomo
+      MYSQL_USER: matomo
+      MYSQL_PASSWORD: matomo
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  matomo_data:
+  db_data:
+```
+
+Start the development environment from that directory:
+
+```bash
+cd matomo-event-icons-dev
 docker compose up -d
 ```
 
-The plugin source is mounted live at `plugins/EventIcons`. Changes to PHP, Twig, JS, or CSS files take effect immediately. For JavaScript changes to appear in the merged asset bundle, clear the Matomo cache:
+### After `docker compose up -d`
+
+The command downloads the Matomo and MariaDB images if necessary, creates the containers and named volumes, and starts both services in the background. The plugin directory is mounted into the Matomo container, so changes to PHP, Twig, JavaScript, or CSS files are visible without rebuilding the image.
+
+Open [http://localhost:8080](http://localhost:8080). On the first run, Matomo opens its installation wizard. Complete the wizard using the database values from the Compose file:
+
+- Database server: `db`
+- Database name: `matomo`
+- Database user: `matomo`
+- Database password: `matomo`
+
+After Matomo is installed, go to **System → Plugins**, activate **EventIcons**, and then open **System → Event Icons**. The named volumes preserve the Matomo installation and database between restarts. Use `docker compose ps` to check the services and `docker compose logs -f matomo` if the page is not available yet.
+
+For JavaScript changes to appear in the merged asset bundle, clear the Matomo cache:
 
 ```bash
 docker compose exec matomo sh -c 'rm -rf /var/www/html/tmp/templates_c/* /var/www/html/tmp/assets/* /var/www/html/tmp/cache/*'
 ```
+
+## Generating test data
+
+After Matomo is installed, you can generate local event data through Matomo's Tracking API. The following example creates 30 events for site ID `1` with several different category/action pairs:
+
+```bash
+for i in $(seq 1 30); do
+  category=$([ $((i % 3)) -eq 0 ] && printf 'Checkout' || ([ $((i % 2)) -eq 0 ] && printf 'Navigation' || printf 'Video'))
+  action=$([ $((i % 3)) -eq 0 ] && printf 'Complete purchase' || ([ $((i % 2)) -eq 0 ] && printf 'Open menu' || printf 'Play'))
+  visitor_id=$(printf '%016x' "$i")
+
+  curl -sS -G 'http://localhost:8080/matomo.php' \
+    --data-urlencode 'idsite=1' \
+    --data-urlencode 'rec=1' \
+    --data-urlencode "_id=$visitor_id" \
+    --data-urlencode "e_c=$category" \
+    --data-urlencode "e_a=$action" \
+    --data-urlencode "e_n=Test event $i" \
+    --data-urlencode 'url=http://localhost:8080/test-page' \
+    --data-urlencode "rand=$i" \
+    > /dev/null
+done
+```
+
+Change `idsite=1` if the test website has a different site ID. After sending the requests, open **System → Event Icons**, select the website, and click **Load event types**. The generated events should appear as category/action pairs. This uses anonymous tracking and is intended only for local development.
 
 ## Adding custom icons
 

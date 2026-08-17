@@ -11,13 +11,15 @@
         return category + '/' + action;
     }
 
-    function replaceIcon(img, key) {
+    function replaceIcon(img, key, copyText) {
         var iconFile = MAPPING[key];
-        if (iconFile) {
-            img.src = BASE_URL + iconFile + '.svg';
-            img.setAttribute('data-ei-replaced', '1');
-            img.setAttribute('data-ei-key', key);
-        }
+        if (copyText) img.setAttribute('data-ei-copy-text', copyText);
+
+        if (!iconFile) return;
+
+        img.src = BASE_URL + iconFile + '.svg';
+        img.setAttribute('data-ei-replaced', '1');
+        img.setAttribute('data-ei-key', key);
     }
 
     function replaceVisitorLogIcons(root) {
@@ -34,7 +36,11 @@
             if (!eventSpan) continue;
 
             var key = getKeyFromCategoryActionText(eventSpan.textContent.trim());
-            if (key) replaceIcon(img, key);
+            if (key) {
+                var eventText = eventSpan.textContent.trim();
+                replaceIcon(img, key, eventText);
+                if (!img.getAttribute('title')) img.setAttribute('title', eventText);
+            }
         }
     }
 
@@ -52,11 +58,15 @@
             if (img.getAttribute('data-ei-replaced')) continue;
 
             var title = img.getAttribute('title') || '';
+            if (!title) {
+                var titledParent = img.closest('[title]');
+                title = titledParent ? titledParent.getAttribute('title') : '';
+            }
             var match = title.match(/^[^ ]+ (.+?) - (.+?)(?: -|$)/);
             if (!match) continue;
 
             var key = match[1].trim() + '/' + match[2].trim();
-            replaceIcon(img, key);
+            replaceIcon(img, key, title);
         }
     }
 
@@ -106,6 +116,69 @@
         }
     }
 
+    function fallbackCopyText(text) {
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        var copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch (e) {}
+
+        document.body.removeChild(textarea);
+        return copied;
+    }
+
+    function copyTooltipText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {
+                fallbackCopyText(text);
+            });
+            return;
+        }
+
+        fallbackCopyText(text);
+    }
+
+    function getCopyText(target) {
+        var storedText = target.getAttribute('data-ei-copy-text');
+        if (storedText) return storedText;
+
+        var title = target.getAttribute('title');
+        if (title) return title;
+
+        var titledParent = target.closest('[title]');
+        if (titledParent) return titledParent.getAttribute('title') || '';
+
+        var eventText = target.closest('li') && target.closest('li').querySelector('.truncated-text-line.event');
+        return eventText ? eventText.textContent.trim() : '';
+    }
+
+    function handleModifiedClick(event) {
+        var element = event.target instanceof Element ? event.target : null;
+        var iconSelector = 'img[data-ei-replaced="1"], img.iconPadding[src*="event."], img.iconPadding[title^="Ereignis"], img.iconPadding[title^="Event"]';
+        var target = element && element.closest(iconSelector);
+        if (!target && element) {
+            var link = element.closest('a');
+            target = link && link.querySelector(iconSelector);
+        }
+
+        if (!event.altKey && !event.metaKey) return;
+
+        if (!target) return;
+
+        event.preventDefault();
+        var tooltipText = getCopyText(target);
+        if (!tooltipText) return;
+
+        copyTooltipText(tooltipText);
+    }
+
     function enhanceEventTooltips(root) {
         var liveWidget = document.getElementById('visitsLive');
         if (!liveWidget) return;
@@ -149,6 +222,7 @@
     }
 
     function onReady() {
+        document.addEventListener('click', handleModifiedClick, true);
         replaceIconsInNode(document);
 
         var target = document.getElementById('visitsLive');

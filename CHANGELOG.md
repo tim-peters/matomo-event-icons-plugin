@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Cmd-/Alt-click an event icon to copy its tooltip text instead of opening the linked page
+
 ## 1.0.0
 
 Initial release.
