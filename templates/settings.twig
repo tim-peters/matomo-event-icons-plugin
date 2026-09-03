@@ -119,6 +119,12 @@
     var iconList = {{ iconList|raw }};
     var $ = jQuery;
 
+    var ICON_BASE_URL = window.matomoEventIconsBaseUrl || 'plugins/EventIcons/icons/material/';
+
+    function iconSrc(name) {
+        return ICON_BASE_URL + encodeURIComponent(String(name)) + '.svg';
+    }
+
     var $table = $('#eventIconsTable');
     var $tbody = $('#eventIconsTbody');
     var $noEvents = $('#noEventsMsg');
@@ -134,7 +140,7 @@
     function getIconNameFromImg(img) {
         var src = $(img).attr('src');
         if (!src) return null;
-        var m = src.match(/[?&]name=([^&]+?)\.svg(?:$|&)/);
+        var m = src.match(/\/([^\/]+?)\.svg(?:[?#]|$)/);
         return m ? decodeURIComponent(m[1]) : null;
     }
 
@@ -190,7 +196,7 @@
 
         rows.forEach(function (row) {
             var iconHtml = row.icon
-                ? '<img src="index.php?module=EventIcons&action=icon&name=' + escapeHtml(row.icon) + '.svg" style="width:16px;height:16px;vertical-align:middle" title="' + escapeHtml(row.icon) + '" />'
+                ? '<img src="' + iconSrc(row.icon) + '" style="width:16px;height:16px;vertical-align:middle" title="' + escapeHtml(row.icon) + '" />'
                 : '<span style="color:#999">{{ 'EventIcons_NoIcon'|translate }}</span>';
 
             var badge = row.isNew ? ' <span class="label label-success" style="margin-left:4px">{{ 'EventIcons_NewDetected'|translate }}</span>' : '';
@@ -238,7 +244,7 @@
     function setCellIcon(key, iconName) {
         var $cell = $tbody.find('.icon-cell[data-key="' + key.replace(/"/g, '&quot;') + '"]');
         if ($cell.length) {
-            $cell.html('<img src="index.php?module=EventIcons&action=icon&name=' + iconName + '.svg" style="width:16px;height:16px;vertical-align:middle" title="' + iconName + '" />');
+            $cell.html('<img src="' + iconSrc(iconName) + '" style="width:16px;height:16px;vertical-align:middle" title="' + escapeHtml(iconName) + '" />');
         }
     }
 
@@ -258,7 +264,7 @@
         filtered.forEach(function (name) {
             name = String(name);
             var $div = $('<div class="eventicons-icon-item" data-icon="' + name + '">');
-            $div.append('<img src="index.php?module=EventIcons&action=icon&name=' + name + '.svg" style="width:24px;height:24px;display:block;margin:0 auto 4px" />');
+            $div.append('<img src="' + iconSrc(name) + '" loading="lazy" decoding="async" style="width:24px;height:24px;display:block;margin:0 auto 4px" />');
             $div.append('<span style="font-size:10px;word-break:break-all">' + name + '</span>');
             $div.on('click', function () {
                 $('.eventicons-icon-item').removeClass('selected');
@@ -273,8 +279,12 @@
         });
     }
 
+    var iconSearchTimer = null;
     $iconSearch.on('input', function () {
-        renderIconGrid($(this).val());
+        clearTimeout(iconSearchTimer);
+        iconSearchTimer = setTimeout(function () {
+            renderIconGrid($iconSearch.val());
+        }, 200);
     });
 
     function updateBulkButtons() {

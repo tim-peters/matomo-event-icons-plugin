@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Icons are served as static SVG files (`icons/material/`) instead of one PHP request per icon – opening the icon picker no longer fires 2,000+ server-side requests
+- Icon picker: lazy image loading and debounced search input
+- New `scripts/generate-icons.php` to regenerate static SVGs from `material-paths.json` (`--prune` removes orphaned files)
+
 ## 1.0.2
 
 - Cmd-/Alt-click an event icon to copy its tooltip text instead of opening the linked page

@@ -11,7 +11,7 @@ Replace the generic grey event icons in Matomo's **Visitor Log** and **Live (Rea
 3. Assign an icon to each category/action pair using the built-in icon picker.
 4. Save – the icons update immediately in the visitor log and live widget.
 
-The plugin bundles all Material Design icons in a single compact JSON file (~570 KB). Icons are served on-demand without external API calls or dependencies.
+The plugin bundles all Material Design icons as compact JSON path data (~570 KB). Icons are served as static SVG files directly by the web server – no PHP request per icon, no external API calls or dependencies.
 
 ### Features
 
@@ -170,7 +170,11 @@ The plugin bundles 2,100+ Material Design icons, but you can add custom ones:
        json.dump(paths, fh, separators=(',', ':'))
    print(f'Extracted {len(paths)} icons')
    ```
-3. Delete the individual SVG files (optional – only `material-paths.json` is needed at runtime).
+3. Sync the static SVG files that are served to the browser:
+   ```bash
+   php scripts/generate-icons.php
+   ```
+   Icons are rendered inside a 24x24 viewBox wrapper (same as the previous PHP rendering). Use `--prune` to also remove SVG files that no longer exist in the JSON.
 4. Clear the Matomo cache.
 
 ## License

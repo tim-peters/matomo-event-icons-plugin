@@ -25,7 +25,7 @@ The settings page at **System → Event Icons** provides:
 
 ## Icons
 
-Icons are stored in `icons/material-paths.json` as a JSON object mapping icon names to SVG path data. This single file (~570 KB) replaces 2,122 individual SVG files. Icons are served via PHP controller with `Cache-Control: public, max-age=86400`.
+Icons are stored in `icons/material-paths.json` as a JSON object mapping icon names to SVG path data. Static SVG files for all icons live in `icons/material/` and are generated with `php scripts/generate-icons.php`; the web server serves them directly, so each icon is a single browser-cached static file request instead of a full PHP request.
 
 To add custom icons, see README.md → Adding custom icons.
 

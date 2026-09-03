@@ -6,7 +6,7 @@ Clear the Matomo cache: **System → General Settings → Clear cache**. If you'
 
 ## Can I use custom icons not included in Material Design?
 
-Yes. See the README.md → Adding custom icons section for instructions. Any SVG can be added as long as it is placed in the `icons/material/` directory and the JSON index is rebuilt.
+Yes. See the README.md → Adding custom icons section for instructions. Any SVG can be added as long as it is placed in the `icons/material/` directory, the JSON index is rebuilt, and the static files are synced (`php scripts/generate-icons.php`).
 
 ## Does this plugin work with Matomo 4?
 
