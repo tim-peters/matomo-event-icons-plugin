@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0
+
+- Compatible with Matomo 6 (requires Matomo >=6.0.0-b1,<7.0.0-b1 and PHP 8.1 or newer)
+- JSON controller actions use Matomo 6's `#[JsonResponse]` attribute
+- Includes the security fixes of 1.0.4
+- Matomo 5 is supported by the 1.x versions (branch `5.x-dev`)
+
 ## 1.0.4
 
 Security fixes – updating is recommended.

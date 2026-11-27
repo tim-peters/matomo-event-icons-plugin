@@ -25,7 +25,10 @@ The plugin bundles all Material Design icons as compact JSON path data (~570 KB)
 
 ## Requirements
 
-- Matomo 5.x (>=5.0.0-b1, <6.0.0-b1)
+- Matomo 6.x (>=6.0.0-b1, <7.0.0-b1)
+- PHP 8.1 or newer
+
+For Matomo 5, use the 1.x versions of this plugin (branch `5.x-dev`).
 
 ## Installation
 
@@ -70,7 +73,7 @@ Create `matomo-event-icons-dev/docker-compose.yml` with the following contents:
 ```yaml
 services:
   matomo:
-    image: matomo:latest
+    image: matomo:6
     ports:
       - "8080:80"
     environment:

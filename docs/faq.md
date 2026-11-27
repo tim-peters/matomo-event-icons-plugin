@@ -8,9 +8,9 @@ Clear the Matomo cache: **System → General Settings → Clear cache**. If you'
 
 Yes. See the README.md → Adding custom icons section for instructions. Any SVG can be added as long as it is placed in the `icons/material/` directory, the JSON index is rebuilt, and the static files are synced (`php scripts/generate-icons.php`).
 
-## Does this plugin work with Matomo 4?
+## Which Matomo versions are supported?
 
-No. The plugin targets Matomo 5.x (>=5.0.0-b1, <6.0.0-b1).
+Version 2.x of the plugin supports Matomo 6.x (>=6.0.0-b1, <7.0.0-b1) on PHP 8.1 or newer. Version 1.x supports Matomo 5.x. The Marketplace automatically offers the version that fits your Matomo installation. Matomo 4 is not supported.
 
 ## Does the plugin send data to external servers?
 
