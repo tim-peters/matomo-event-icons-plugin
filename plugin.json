@@ -1,7 +1,7 @@
 {
     "name": "EventIcons",
     "description": "Replace generic event icons in the visitor log and live widget with specific Material Design icons per category and action.",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "theme": false,
     "authors": [
         {

@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.0.4
+
+Security fixes – updating is recommended.
+
+- `EventIcons.setIconMapping` now requires super user access; previously any user could overwrite the global icon mapping through the HTTP API
+- `EventIcons.getDetectedEventTypes` now requires view access to the requested website
+- `EventIcons.getIconMapping` now requires view access to at least one website
+- `EventIcons.getVisitActionTimes` only returns actions of visits that belong to the requested website
+- Removed the debug API method `EventIcons.debugTest`, which exposed event data of any website
+- The settings page no longer returns a stack trace when event detection fails
+- Saving the settings page now drops invalid entries and icon names that are not bundled with the plugin
+- Action times in the Live widget tooltip now also load for users without super user access
+
+## 1.0.3
 
 - Icons are served as static SVG files (`icons/material/`) instead of one PHP request per icon – opening the icon picker no longer fires 2,000+ server-side requests
 - Icon picker: lazy image loading and debounced search input

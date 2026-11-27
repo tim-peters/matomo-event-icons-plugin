@@ -20,6 +20,8 @@ class API extends PluginApi
             return [];
         }
 
+        Piwik::checkUserHasViewAccess($idSite);
+
         $dateFrom = Date::now()->subDay(self::DAYS_BACK)->toString();
         $dateTo = Date::now()->toString();
 
@@ -73,8 +75,9 @@ class API extends PluginApi
             $sql = "SELECT server_time, time_spent_ref_action
                     FROM " . Common::prefixTable('log_link_visit_action') . "
                     WHERE idvisit = ?
+                      AND idsite = ?
                     ORDER BY server_time ASC";
-            $rows = Db::fetchAll($sql, [$idVisit]);
+            $rows = Db::fetchAll($sql, [$idVisit, $idSite]);
 
             $actions = [];
             foreach ($rows as $row) {
@@ -108,35 +111,10 @@ class API extends PluginApi
         return $hours . 'h ' . $mins . ' min';
     }
 
-    public function debugTest(int $idSite): array
-    {
-        $logLinkVisitAction = Common::prefixTable('log_link_visit_action');
-        $logAction = Common::prefixTable('log_action');
-
-        $sql = "
-            SELECT
-                cat.name AS category,
-                act.name AS action,
-                COUNT(*) AS occurrences
-            FROM $logLinkVisitAction lva
-            INNER JOIN $logAction cat ON lva.idaction_event_category = cat.idaction
-            INNER JOIN $logAction act ON lva.idaction_event_action = act.idaction
-            WHERE lva.idsite = ?
-            GROUP BY cat.name, act.name
-            ORDER BY occurrences DESC
-            LIMIT " . self::MAX_RESULTS . "
-        ";
-
-        try {
-            $rows = Db::fetchAll($sql, [(int)$idSite]);
-            return ['success' => true, 'count' => count($rows), 'data' => $rows];
-        } catch (\Throwable $e) {
-            return ['success' => false, 'error' => $e->getMessage(), 'sql' => $sql];
-        }
-    }
-
     public function getIconMapping(): array
     {
+        Piwik::checkUserHasSomeViewAccess();
+
         $settings = new SystemSettings();
         $mapping = $settings->eventIconMapping->getValue();
         return $mapping ?: [];
@@ -144,6 +122,8 @@ class API extends PluginApi
 
     public function setIconMapping(array $mapping): array
     {
+        Piwik::checkUserHasSuperUserAccess();
+
         $valid = [];
         foreach ($mapping as $entry) {
             if (!empty($entry['key']) && !empty($entry['icon'])) {
